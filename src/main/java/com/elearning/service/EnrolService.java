@@ -16,7 +16,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -42,12 +42,11 @@ import com.elearning.entity.UserLog;
 import com.elearning.model.EnrolModel;
 import com.elearning.model.ExamResultModel;
 import com.elearning.model.SecurityUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @Service
 public class EnrolService {
@@ -117,7 +116,7 @@ public class EnrolService {
 	}
 
 	public Enrol addCompleteLesson(Long courseId, String userName, String completedLessons, String progress)
-			throws JsonMappingException, JsonProcessingException {
+			throws JacksonException {
 
 		Enrol enrol = enrolDao.getEnrollByuserIdandcourseId(userName, courseId);
 		if (enrol == null)
@@ -167,10 +166,10 @@ public class EnrolService {
 		int result = 0;
 		int noOfquestion = 0;
 		if (newProgress >= 100.0) {
-			String unqueId = RandomString.make(12);
+			String unqueId = TokenGenerator.make(12);
 			Certificate certify = certificateService.getByCertificateId(unqueId);
 			while (certify != null) {
-				unqueId = RandomString.make(12);
+				unqueId = TokenGenerator.make(12);
 				certify = certificateService.getByCertificateId(unqueId);
 			}
 

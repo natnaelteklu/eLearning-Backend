@@ -8,10 +8,11 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -32,8 +33,8 @@ import com.elearning.service.MailService;
 import com.elearning.service.SessionAndUserLogService;
 import com.elearning.service.TrainerService;
 import com.elearning.service.UserService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @CrossOrigin()
@@ -48,7 +49,8 @@ public class TrainerController {
 	@Autowired
 	private MailService mailService;
 
-	public static final String uploadDir = "E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets/userImages";
+	@Value("${app.upload-path:E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets}")
+	private String uploadPath;
 
 	@Autowired
 	private SessionAndUserLogService sessionService;
@@ -62,7 +64,7 @@ public class TrainerController {
 	@PostMapping({ "/registerNewTrainer" })
 	public ResponseEntity<String> registerNewUser(@RequestParam(name = "userImage") MultipartFile file,
 			@RequestParam(name = "user") String user, @RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException, MessagingException {
+			throws IOException, JacksonException, MessagingException {
 
 		User userData = new ObjectMapper().readValue(user, User.class);
 		userData.setUserName(userData.getUserName().toLowerCase());
@@ -84,7 +86,7 @@ public class TrainerController {
 
 			String extension = FilenameUtils.getExtension(file.getOriginalFilename());
 			String filename = userData.getUserName() + "." + extension;
-			Path FileNameAndPath = Paths.get(uploadDir, filename);
+			Path FileNameAndPath = Paths.get(uploadPath, "userImages", filename);
 
 			try {
 
@@ -115,7 +117,7 @@ public class TrainerController {
 	public ResponseEntity<String> updateTrainer(@RequestParam(name = "userImage", required = false) MultipartFile file,
 			@PathVariable("userName") String userName, @RequestParam(name = "user") String user,
 			@RequestParam(name = "userName") String makerId)
-			throws IOException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws IOException, JacksonException, UnsupportedEncodingException, MessagingException {
 
 		User userData = new ObjectMapper().readValue(user, User.class);
 		User checkUser = trainerService.getByusername(userName.toLowerCase());
@@ -139,7 +141,7 @@ public class TrainerController {
 
 				String extension = FilenameUtils.getExtension(file.getOriginalFilename());
 				String filename = userName + "." + extension;
-				Path FileNameAndPath = Paths.get(uploadDir, filename);
+				Path FileNameAndPath = Paths.get(uploadPath, "userImages", filename);
 
 				try {
 

@@ -2,8 +2,6 @@ package com.elearning.service;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,9 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -26,11 +22,9 @@ import com.elearning.entity.UserLog;
 import com.elearning.jwt.util.JwtUtil;
 
 @Service
-public class JwtService implements UserDetailsService {
+public class JwtService {
 
-    
-
-	@Autowired
+    @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
@@ -38,29 +32,31 @@ public class JwtService implements UserDetailsService {
 
     @Autowired
     private AuthenticationManager authenticationManager;
-    
+
     @Autowired
     private SessionAndUserLogService sessionService;
-    Date expirationTime = null;
-    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss aa");
+
+    @Autowired
+    private JwtUserDetailsService jwtUserDetailsService;
+
     public JwtResponse createJwtToken(JwtRequest jwtRequest) throws Exception {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss aa");
         String userName = jwtRequest.getUserName().toLowerCase().replace("@hibretbank.com.et", "");
         userName = userName.concat("@hibretbank.com.et");
         String userPassword = jwtRequest.getUserPassword();
-       
+
         authenticate(userName, userPassword);
         UserDetails userDetails = loadUserByUsername(userName);
         String newGeneratedToken = jwtUtil.generateToken(userDetails);
         String date = new SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
         String time = new SimpleDateFormat("HH:mm:ss aa").format(new java.util.Date());
-        String timeStamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss aa").format(new java.util.Date());
-        expirationTime = jwtUtil.getExpirationDateFromToken(newGeneratedToken);
+        String timeStamp = sdf.format(new java.util.Date());
+        Date expirationTime = jwtUtil.getExpirationDateFromToken(newGeneratedToken);
         Sessions session = new Sessions();
         Sessions exsitingSession = sessionService.getSessionByUserName(userName);
         if(exsitingSession!=null) {
         	if(exsitingSession!=null) {
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss aa");
-                String currentTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss aa").format(new java.util.Date());
+                String currentTime = sdf.format(new java.util.Date());
                 Date lastLogin = sdf.parse(exsitingSession.getLoggedinDate()+" "+exsitingSession.getLoggedinTime());
                 Date logoutTime = sdf.parse(currentTime);
                 Date sessionExpiration = sdf.parse(exsitingSession.getSessionExpiresAt());
@@ -124,31 +120,8 @@ public class JwtService implements UserDetailsService {
         User user = userDao.findById(userName).get();
     	return new JwtResponse(user, newGeneratedToken);
     	}
-    @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userDao.findByuserNameIgnoreCase(username);
-        Integer status = user.getUserStatus();
-        if (status == 1) {
-        	
-        	return new org.springframework.security.core.userdetails.User(
-                    user.getUserName(),
-                    user.getUserPassword(),
-                    getAuthority(user)
-   );
-        } else {
-            throw new UsernameNotFoundException("User not found with username: " + username);
-        }
-    }
-  
-    private Set<SimpleGrantedAuthority> getAuthority(User user) {
-        Set<SimpleGrantedAuthority> authorities = new HashSet<>();
-        
-        user.getRole().forEach(role -> {
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getRoleName()
-            ));
-            System.out.println(role.getRoleName());
-        });
-        return authorities;
+        return jwtUserDetailsService.loadUserByUsername(username);
     }
 
     private void authenticate(String userName, String userPassword) throws Exception {

@@ -34,8 +34,8 @@ import com.elearning.entity.UserLog;
 import com.elearning.model.CourseModel;
 import com.elearning.service.CourseService;
 import com.elearning.service.SessionAndUserLogService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @CrossOrigin()
@@ -71,7 +71,7 @@ public class CourseController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> registerNewUser(@RequestParam(name = "courseFile") MultipartFile file,
 			@RequestParam(name = "course") String course, @RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException {
+			throws IOException, JacksonException {
 
 		CourseModel courseData = new ObjectMapper().readValue(course, CourseModel.class);
 		Course checkCourse = courseService.getByTitle(courseData.getTitle());
@@ -110,7 +110,7 @@ public class CourseController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> registerNewUser(@RequestParam(name = "courseFile") MultipartFile[] files,
 			@RequestParam(name = "course") String course, @RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException {
+			throws IOException, JacksonException {
 
 		CourseModel courseData = new ObjectMapper().readValue(course, CourseModel.class);
 		Course checkCourse = courseService.getByTitle(courseData.getTitle());
@@ -148,7 +148,7 @@ public class CourseController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> updateCourse(@RequestParam(name = "courseFile") MultipartFile file,
 			@RequestParam(name = "course") String course, @RequestParam(name = "userName") String userName,
-			@PathVariable("id") Long id) throws IOException, JsonProcessingException {
+			@PathVariable("id") Long id) throws IOException, JacksonException {
 
 		CourseModel courseData = new ObjectMapper().readValue(course, CourseModel.class);
 		Course checkCourse = courseService.getCoursesById(id);
@@ -213,7 +213,7 @@ public class CourseController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> updateCourses(@RequestParam(name = "courseFile") MultipartFile[] files,
 			@RequestParam(name = "course") String course, @RequestParam(name = "userName") String userName,
-			@PathVariable("id") Long id) throws IOException, JsonProcessingException {
+			@PathVariable("id") Long id) throws IOException, JacksonException {
 
 		CourseModel courseData = new ObjectMapper().readValue(course, CourseModel.class);
 		Course checkCourse = courseService.getCoursesById(id);
@@ -278,7 +278,7 @@ public class CourseController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> updateCourses(@RequestParam(name = "course") String course,
 			@RequestParam(name = "userName") String userName, @PathVariable("id") Long id)
-			throws IOException, JsonProcessingException {
+			throws IOException, JacksonException {
 
 		CourseModel courseData = new ObjectMapper().readValue(course, CourseModel.class);
 		Course checkCourse = courseService.getCoursesById(id);

@@ -17,7 +17,7 @@ import com.elearning.dao.UserDao;
 import com.elearning.entity.Role;
 import com.elearning.entity.User;
 
-@Service
+// Retained for compatibility; primary UserDetailsService bean is JwtUserDetailsService
 public class UserDetailsServiceImpl implements UserDetailsService {
 
 	 @Autowired

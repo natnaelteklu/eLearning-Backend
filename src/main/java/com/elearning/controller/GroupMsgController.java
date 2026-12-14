@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -25,15 +26,16 @@ import com.elearning.entity.Notification;
 import com.elearning.model.MessageGroupModel;
 import com.elearning.model.UserChatgroupModel;
 import com.elearning.service.GroupMessageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @RestController
 @CrossOrigin()
 public class GroupMsgController {
-	public static final String uploadDir = "E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets/groupChatImages";
+	@Value("${app.upload-path:E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets}")
+	private String uploadPath;
 
 	@Autowired
 	private MessageGroupDao msgGroupDao;
@@ -43,18 +45,18 @@ public class GroupMsgController {
 
 	@PostMapping({ "/createmsggroup" })
 	public ResponseEntity<String> createmsggroup(@RequestParam(name = "messageImage") MultipartFile file,
-			@RequestParam(name = "msgGroup") String msgGroup) throws IOException, JsonProcessingException {
+			@RequestParam(name = "msgGroup") String msgGroup) throws IOException, JacksonException {
 
 		MessageGroupModel mesgGroup = new ObjectMapper().readValue(msgGroup, MessageGroupModel.class);
 
 		String extension = FilenameUtils.getExtension(file.getOriginalFilename());
-		String filename = mesgGroup.getGroupName() + RandomString.make(5) + "." + extension;
+		String filename = mesgGroup.getGroupName() + TokenGenerator.make(5) + "." + extension;
 		MessageGroup checkFile = msgGroupDao.getBygroupImage(filename);
 		while (checkFile != null) {
-			filename = mesgGroup.getGroupName() + RandomString.make(5) + "." + extension;
+			filename = mesgGroup.getGroupName() + TokenGenerator.make(5) + "." + extension;
 			checkFile = msgGroupDao.getBygroupImage(filename);
 		}
-		Path FileNameAndPath = Paths.get(uploadDir, filename);
+		Path FileNameAndPath = Paths.get(uploadPath, "groupChatImages", filename);
 
 		try {
 

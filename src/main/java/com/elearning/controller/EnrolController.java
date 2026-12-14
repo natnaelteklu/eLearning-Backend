@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
@@ -43,8 +43,7 @@ import com.elearning.model.EnrolModel;
 import com.elearning.service.CourseService;
 import com.elearning.service.EnrolService;
 import com.elearning.service.SessionAndUserLogService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
+import tools.jackson.core.JacksonException;
 
 @RestController
 @CrossOrigin()
@@ -201,7 +200,7 @@ public class EnrolController {
 	@PreAuthorize("hasRole('USER')")
 	public Enrol addCompletedLesson(@PathVariable("id") Long id, @PathVariable("userName") String userName,
 			@RequestParam(name = "completedLessons") String completedLessons,
-			@RequestParam(name = "progress") String progress) throws JsonMappingException, JsonProcessingException {
+			@RequestParam(name = "progress") String progress) throws JacksonException {
 		return enrolService.addCompleteLesson(id, userName, completedLessons, progress);
 
 	}

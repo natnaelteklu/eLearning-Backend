@@ -3,9 +3,10 @@ package com.elearning.dao;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import com.elearning.entity.Sessions;
@@ -38,8 +39,9 @@ public interface SessionsDao extends JpaRepository<Sessions,Long>{
 	@Query(value="SELECT * FROM sessions order by loggedin_date desc", nativeQuery = true)
   	List<Sessions> getAllSessionData();
 	
+	@Modifying
 	@Transactional
-	@Query(value = "DELETE from Sessions s where logged_out_at is null")
+	@Query(value = "DELETE from Sessions s where s.loggedOutAt is null")
 	void deleteActiveSessions();
 
 }

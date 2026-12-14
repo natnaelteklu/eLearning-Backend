@@ -32,11 +32,10 @@ import com.elearning.entity.UserLog;
 import com.elearning.model.LessonModel;
 import com.elearning.service.LessonService;
 import com.elearning.service.SessionAndUserLogService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @RestController
 @CrossOrigin()
@@ -57,7 +56,7 @@ public class LessonController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> addLesson(@RequestParam(name = "lessonFile") MultipartFile file,
 			@RequestParam(name = "lesson") String lesson, @RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException {
+			throws IOException, JacksonException {
 
 		LessonModel lessonData = new ObjectMapper().readValue(lesson, LessonModel.class);
 		Lesson checkLesson = lessonService.getByTitle(lessonData.getLessonTitle(), lessonData.getSectionId());
@@ -65,11 +64,11 @@ public class LessonController {
 		if (checkLesson == null) {
 
 			String extension = FilenameUtils.getExtension(file.getOriginalFilename());
-			String filename = lessonData.getLessonTitle() + RandomString.make(5) + "." + extension;
+			String filename = lessonData.getLessonTitle() + TokenGenerator.make(5) + "." + extension;
 			Lesson checkFile = lessonService.getByAttachment(filename);
 
 			while (checkFile != null) {
-				filename = lessonData.getLessonTitle() + RandomString.make(5) + "." + extension;
+				filename = lessonData.getLessonTitle() + TokenGenerator.make(5) + "." + extension;
 				checkFile = lessonService.getByAttachment(filename);
 
 			}
@@ -105,17 +104,17 @@ public class LessonController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public ResponseEntity<String> updateSection(@PathVariable("id") Long id,
 			@RequestParam(name = "lessonFile") MultipartFile file, @RequestParam(name = "lesson") String lesson,
-			@RequestParam(name = "userName") String userName) throws JsonMappingException, JsonProcessingException {
+			@RequestParam(name = "userName") String userName) throws JacksonException {
 		LessonModel lessonData = new ObjectMapper().readValue(lesson, LessonModel.class);
 		Lesson exisitingLesson = lessonService.getQuizEdit(id);
 
 		if (exisitingLesson != null) {
 			String extension = FilenameUtils.getExtension(file.getOriginalFilename());
-			String filename = lessonData.getLessonTitle() + RandomString.make(5) + "." + extension;
+			String filename = lessonData.getLessonTitle() + TokenGenerator.make(5) + "." + extension;
 			Lesson checkFile = lessonService.getByAttachment(filename);
 
 			while (checkFile != null) {
-				filename = lessonData.getLessonTitle() + RandomString.make(5) + "." + extension;
+				filename = lessonData.getLessonTitle() + TokenGenerator.make(5) + "." + extension;
 				checkFile = lessonService.getByAttachment(filename);
 			}
 
@@ -157,7 +156,7 @@ public class LessonController {
 	@PutMapping("/updateLessonwithoutFile/{id}")
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('TRAINER')")
 	public Lesson updateLessonwithoutFile(@PathVariable("id") Long id, @RequestParam(name = "lesson") String lesson,
-			@RequestParam(name = "userName") String userName) throws JsonMappingException, JsonProcessingException {
+			@RequestParam(name = "userName") String userName) throws JacksonException {
 		LessonModel lessonData = new ObjectMapper().readValue(lesson, LessonModel.class);
 		Lesson exisitingLesson = lessonService.getQuizEdit(id);
 		exisitingLesson.setLessonTitle(lessonData.getLessonTitle());

@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,7 +33,7 @@ import com.elearning.model.SecurityUtils;
 import com.elearning.model.SendEmailModel;
 import com.elearning.model.UserModel;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @Service
 public class UserService {
@@ -94,7 +94,7 @@ public class UserService {
 
 	public ResponseEntity<String> sendStudentEmail(String username) {
 		User user = userDao.findByuserNameIgnoreCase(username);
-		String password = RandomString.make(6);
+		String password = TokenGenerator.make(6);
 		try {
 			user.setUserPassword(password);
 			mailService.sendStudentEmail(user);

@@ -28,8 +28,8 @@ import com.elearning.entity.User;
 import com.elearning.entity.UserLog;
 import com.elearning.service.CategoryService;
 import com.elearning.service.SessionAndUserLogService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @CrossOrigin()
@@ -49,7 +49,7 @@ public class CategoryController {
     @PostMapping("/addCategory")
     @PreAuthorize("hasRole('ADMIN')")
 	    public ResponseEntity<String>  addCategory(@RequestParam(name = "image") MultipartFile file,
-	    		@RequestParam(name = "category") String category,@RequestParam(name="userName") String userName) throws IOException, JsonProcessingException {
+	    		@RequestParam(name = "category") String category,@RequestParam(name="userName") String userName) throws IOException, JacksonException {
 	        
     	CourseCategory catData = new ObjectMapper().readValue(category,CourseCategory.class);
     	CourseCategory catCheck = catService.getbyCatTitle(catData.getCatTitle());
@@ -88,7 +88,7 @@ public class CategoryController {
     @PutMapping("/updateCategory/{id}")
     @PreAuthorize("hasRole('ADMIN')")
 	    public ResponseEntity<String>  updateCategory(@PathVariable("id") int id,@RequestParam(name = "image") MultipartFile file,
-	    		@RequestParam(name = "category") String category,@RequestParam(name = "userName") String userName) throws IOException, JsonProcessingException {
+	    		@RequestParam(name = "category") String category,@RequestParam(name = "userName") String userName) throws IOException, JacksonException {
 	        
     	CourseCategory catData = new ObjectMapper().readValue(category,CourseCategory.class);
     	CourseCategory catCheck = catService.getbyId(id);

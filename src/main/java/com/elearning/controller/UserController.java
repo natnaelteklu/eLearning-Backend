@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -49,11 +49,10 @@ import com.elearning.service.MailService;
 import com.elearning.service.NotificationService;
 import com.elearning.service.SessionAndUserLogService;
 import com.elearning.service.UserService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @RestController
 @CrossOrigin()
@@ -126,11 +125,11 @@ public class UserController {
 
 	@PostMapping("/forgotPassword")
 	public ResponseEntity<String> forgotPassword(@RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws IOException, JacksonException, UnsupportedEncodingException, MessagingException {
 		User checkUserEmail = userService.getByusernameAndEnabled(userName);
 
 		if (checkUserEmail != null) {
-			String number = RandomString.make(10);
+			String number = TokenGenerator.make(10);
 			checkUserEmail.setVerifcationCode(String.valueOf(number));
 			mailService.sendCode(checkUserEmail);
 			userService.saveForgotUser(checkUserEmail);
@@ -142,7 +141,7 @@ public class UserController {
 
 	@PostMapping({ "/registerNewUser" })
 	public ResponseEntity<String> registerNewUser(@RequestParam(name = "user") String user)
-			throws IOException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws IOException, JacksonException, UnsupportedEncodingException, MessagingException {
 		User userData = new ObjectMapper().readValue(user, User.class);
 		userData.setUserName(userData.getUserName().toLowerCase());
 		User checkUser = userService.getByusername(userData.getUserName().toLowerCase());
@@ -165,7 +164,7 @@ public class UserController {
 				userData.copyModel(userModel);
 			}
 
-			String randomCode = RandomString.make(64);
+			String randomCode = TokenGenerator.make(64);
 			userData.setVerifcationCode(randomCode);
 			mailService.sendVerificationEmail(userData);
 			userService.registerNewUser(userData);
@@ -185,7 +184,7 @@ public class UserController {
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<String> registerUser(@RequestParam(name = "user") String user,
 			@RequestParam(name = "userName") String userName)
-			throws IOException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws IOException, JacksonException, UnsupportedEncodingException, MessagingException {
 
 		User userData = new ObjectMapper().readValue(user, User.class);
 		userData.setUserName(userData.getUserName().toLowerCase());
@@ -229,7 +228,7 @@ public class UserController {
 	@PreAuthorize("hasRole('ADMIN') OR hasRole('USER')")
 	public ResponseEntity<String> updateStudent(@PathVariable("userName") String userName,
 			@RequestParam(name = "user") String user, @RequestParam(name = "userUserName") String userUserName)
-			throws IOException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws IOException, JacksonException, UnsupportedEncodingException, MessagingException {
 
 		User userData = new ObjectMapper().readValue(user, User.class);
 		User checkUser = userService.getByusername(userName.toLowerCase());
@@ -319,7 +318,7 @@ public class UserController {
 	@PutMapping("/updateImage/{userName}")
 	public ResponseEntity<String> updateImage(@PathVariable("userName") String userName,
 			@RequestParam(name = "image") MultipartFile file, @RequestParam(name = "lastDate") String lastDate)
-			throws IOException, JsonProcessingException {
+			throws IOException, JacksonException {
 
 		User userData = new ObjectMapper().readValue(lastDate, User.class);
 		User userCheck = userService.getByusername(userName);
@@ -363,7 +362,7 @@ public class UserController {
 	public ResponseEntity<String> addAdmin(@RequestParam(name = "adminAddForm") String admin,
 			@RequestParam(name = "profileImage") MultipartFile profileImage,
 			@RequestParam(name = "userName") String userName)
-			throws JsonMappingException, JsonProcessingException, UnsupportedEncodingException, MessagingException {
+			throws JacksonException, UnsupportedEncodingException, MessagingException {
 		User data = new ObjectMapper().readValue(admin, User.class);
 		data.setUserName(data.getUserName().toLowerCase());
 		User checkUser = userService.getUserByPhoneAndUsername(data.getUserName(), data.getUserPhone());
@@ -388,7 +387,7 @@ public class UserController {
 
 			String extension = FilenameUtils.getExtension(profileImage.getOriginalFilename());
 
-			String filename = data.getUserName() + RandomString.make(5) + "." + extension;
+			String filename = data.getUserName() + TokenGenerator.make(5) + "." + extension;
 			Path FileNameAndPath = Paths.get(uploadDir + "/userImages", filename);
 
 			try {
@@ -519,7 +518,7 @@ public class UserController {
 	@PostMapping({ "/submitEmail" })
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<String> submitEmail(@RequestBody List<SendEmailModel> emailList)
-			throws UnsupportedEncodingException, MessagingException, JsonMappingException, JsonProcessingException {
+			throws UnsupportedEncodingException, MessagingException, JacksonException {
 		userService.submitEmail(emailList);
 		return new ResponseEntity<>(HttpStatus.OK);
 	}

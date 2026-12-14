@@ -22,11 +22,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.elearning.entity.News;
 import com.elearning.service.NewsService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 @RestController
 @CrossOrigin()
@@ -42,11 +41,11 @@ public class NewsController {
 	@PreAuthorize("hasRole('ADMIN')")
 	public News addNews(@RequestParam(name = "newsForm") String news,
 			@RequestParam(name = "newsTumbnail") MultipartFile thumbnail)
-			throws JsonMappingException, JsonProcessingException {
+			throws JacksonException {
 		News data = new ObjectMapper().readValue(news, News.class);
 		StringBuilder fileNames = new StringBuilder();
 		String extension = FilenameUtils.getExtension(thumbnail.getOriginalFilename());
-		String filename = data.getHeadLine() + RandomString.make(5) + "." + extension;
+		String filename = data.getHeadLine() + TokenGenerator.make(5) + "." + extension;
 		Path FileNameAndPath = Paths.get(uploadCourse+"/NewsImage", filename);
 
 		try {
@@ -78,13 +77,13 @@ public class NewsController {
 	@PreAuthorize("hasRole('ADMIN')")
 	public News updateNews(@RequestParam(name = "newsForm") String news,
 			@RequestParam(name = "newsTumbnail") MultipartFile thumbnail, @PathVariable(name = "id") Long id)
-			throws JsonMappingException, JsonProcessingException {
+			throws JacksonException {
 		News data = new ObjectMapper().readValue(news, News.class);
 		News existingNews = newsService.getNewsById(id);
 		if (existingNews != null) {
 			
 			String extension = FilenameUtils.getExtension(thumbnail.getOriginalFilename());
-			String filename = data.getHeadLine() + RandomString.make(5) + "." + extension;
+			String filename = data.getHeadLine() + TokenGenerator.make(5) + "." + extension;
 			Path FileNameAndPath = Paths.get(uploadCourse+"/NewsImage", filename);
 			try {
 

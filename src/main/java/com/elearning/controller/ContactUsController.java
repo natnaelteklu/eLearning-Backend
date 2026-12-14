@@ -3,7 +3,7 @@ package com.elearning.controller;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;

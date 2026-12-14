@@ -1,10 +1,10 @@
 package com.elearning.controller;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.elearning.entity.Sessions;
+import com.elearning.jwt.util.JwtUtil;
 import com.elearning.model.UserLogModel;
 import com.elearning.service.SessionAndUserLogService;
+import com.elearning.service.TokenRevocationService;
 
 @RestController
 @CrossOrigin()
@@ -24,10 +26,26 @@ public class SessionController {
 
 	@Autowired
 	private SessionAndUserLogService sessionService;
+
+	@Autowired
+	private TokenRevocationService tokenRevocationService;
+
+	@Autowired
+	private JwtUtil jwtUtil;
 	
     @PutMapping({"/logoutUser/{userName}"})
-    public Boolean logoutUser(@PathVariable("userName") String userName) throws ParseException{
+    public Boolean logoutUser(@PathVariable("userName") String userName, HttpServletRequest request) throws ParseException{
         sessionService.logoutUser(userName);
+        tokenRevocationService.revokeAllForUserBefore(userName, System.currentTimeMillis());
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            try {
+                Date expiration = jwtUtil.getExpirationDateFromToken(token);
+                tokenRevocationService.revokeToken(token, expiration);
+            } catch (Exception ignored) {
+            }
+        }
         return true;
     }
     

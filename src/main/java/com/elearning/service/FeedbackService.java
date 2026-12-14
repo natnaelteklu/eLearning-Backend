@@ -17,7 +17,7 @@ import com.elearning.entity.Feedback;
 import com.elearning.entity.FeedbackQuestion;
 import com.elearning.entity.FeedbackResponse;
 import com.elearning.model.FeedbackQuestionModel;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class FeedbackService {

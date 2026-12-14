@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -26,10 +27,10 @@ import com.elearning.dao.MessageDao.LastMessage;
 import com.elearning.dao.MessageDao.UnreadMessage;
 import com.elearning.entity.Message;
 import com.elearning.service.MessageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import net.bytebuddy.utility.RandomString;
+import com.elearning.util.TokenGenerator;
 
 
 @RestController
@@ -38,8 +39,8 @@ public class MessageController {
 	@Autowired
 	private MessageService messageService;
 	
-	public static final String uploadMessage = 
-			"E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets/messageFile";
+	@Value("${app.upload-path:E:/apache-tomcat-8.5.88/webapps/Hibirlearning/assets}")
+	private String uploadPath;
 	
     @PostMapping("/sendMessage")
     public Message sendMessage(@RequestBody Message message) {
@@ -98,17 +99,17 @@ public class MessageController {
     
     @PostMapping({"/sendFileMessage"})
     public ResponseEntity<String>  sendFileMessage(@RequestParam(name = "image") MultipartFile file,
-    		@RequestParam(name = "formValue") String formValue) throws IOException, JsonProcessingException {
+    		@RequestParam(name = "formValue") String formValue) throws IOException, JacksonException {
 	         Message messageData = new ObjectMapper().readValue(formValue,Message.class);
 	      
     		String extension = FilenameUtils.getExtension(file.getOriginalFilename());
-    		String filename =RandomString.make(7)+ "." + extension;
+    		String filename =TokenGenerator.make(7)+ "." + extension;
         	Message checkFile = messageService.getBycontent(filename);
         	while(checkFile!=null) {
-        		 filename = RandomString.make(7)+ "." + extension;
+        		 filename = TokenGenerator.make(7)+ "." + extension;
             	 checkFile = messageService.getBycontent(filename);
         	}
-        	Path FileNameAndPath = Paths.get(uploadMessage,filename);
+        	Path FileNameAndPath = Paths.get(uploadPath, "messageFile", filename);
   
         	try {
         	

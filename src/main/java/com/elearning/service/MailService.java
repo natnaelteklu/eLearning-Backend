@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -18,6 +18,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.elearning.dao.UserDao;
 import com.elearning.entity.Course;
 import com.elearning.entity.Enrol;
 import com.elearning.entity.Notification;
@@ -31,7 +32,7 @@ public class MailService {
 	private JavaMailSender mailSender;
 
 	@Autowired
-	private UserService userService;
+	private UserDao userDao;
 
 	public void sendVerificationEmail(User user) throws MessagingException, UnsupportedEncodingException {
 		String toAddress = user.getUserName();
@@ -286,7 +287,7 @@ public class MailService {
 		String formattedExpirationDate = outputFormatter.format(date);
 		for (Enrol enrol : model) {
 			String toAddress = enrol.getUser().getUserName();
-			User user = userService.getByusername(toAddress);
+			User user = userDao.findByuserNameIgnoreCase(toAddress);
 			String managerAddress = user.getManagerEmail();
 			String name = user.getUserFirstName() + " " + user.getUserMiddleName();
 			String content = "Greetings Dear [[name]],<br><br>"
@@ -374,7 +375,7 @@ public class MailService {
 		String fromAddress = "UBSC-LMS@hibretbank.com.et";
 		String senderName = "Hibret Bank";
 		String subject = "Registration Summary Status";
-		User user = userService.getByusername(userId);
+		User user = userDao.findByuserNameIgnoreCase(userId);
 		String content;
 		String name = (user != null) ? (user.getUserFirstName() + " " + user.getUserMiddleName()) : "User";
 		if (notifications == null || notifications.isEmpty()) {
@@ -437,7 +438,7 @@ public class MailService {
 	    String senderName = "Hibret Bank";
 	    String subject = "Course Enrollment Summary Status";
 
-	    User user = userService.getByusername(userId);
+	    User user = userDao.findByuserNameIgnoreCase(userId);
 	    String name = (user != null) ? user.getUserFirstName() + " " + user.getUserMiddleName() : "User";
 
 	    String content;
